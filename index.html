@@ -3,242 +3,326 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111111">
-<title>Shorts Factory 2.0</title>
+<title>Shorts Factory 3.0</title>
 <style>
+:root{--bg:#101010;--panel:#1b1b1b;--panel2:#252525;--red:#ff4545;--text:#f5f5f5;--muted:#aaa;--line:#333}
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 16px;background:#191919;border-bottom:2px solid #e53935}
-h1{margin:0;color:#ff4545;font-size:24px}
-header p{color:#aaa;margin:7px 0 0}
-nav{display:flex;overflow-x:auto;gap:7px;padding:12px;background:#191919}
-button{background:#e53935;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;cursor:pointer}
-nav button{white-space:nowrap}
-button.secondary{background:#333}
-main{padding:15px;max-width:650px;margin:auto}
-.card{background:#1c1c1c;border:1px solid #333;border-radius:13px;padding:15px;margin-bottom:14px}
-h2{font-size:19px;margin-top:0}
-label{display:block;margin:13px 0 6px;color:#ddd}
-input,select,textarea{width:100%;padding:12px;background:#111;color:white;border:1px solid #444;border-radius:8px;font-size:15px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:35px}
+header{padding:22px 17px 15px;background:#171717;border-bottom:1px solid var(--line)}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--red)}
+header p{color:var(--muted);font-size:12px;margin:7px 0 0}
+nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#151515;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:white;padding:10px 13px;border-radius:10px}
+nav button.active{background:var(--red);border-color:var(--red)}
+main{padding:15px;max-width:850px;margin:auto}
+h2{font-size:21px;margin:8px 0 15px}
+h3{font-size:16px;margin:5px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--panel2);padding:15px;border-radius:12px}
+.stat strong{display:block;color:var(--red);font-size:27px;margin-bottom:5px}
+.stat small{color:var(--muted)}
+.progress{height:9px;background:#393939;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--red);width:0;transition:.2s}
+button,.btn{cursor:pointer}
+.action{border:0;background:var(--red);color:white;padding:12px 15px;border-radius:10px;font-weight:bold}
+.secondary{border:1px solid var(--line);background:#292929;color:white;padding:10px 13px;border-radius:9px}
+.danger{background:#402020;color:#ff8585;border:1px solid #663333;padding:9px 12px;border-radius:9px}
+input,textarea,select{width:100%;background:#111;color:white;border:1px solid #444;border-radius:9px;padding:12px;margin:6px 0 12px;font:inherit}
 textarea{min-height:100px;resize:vertical}
-.full{width:100%;margin-top:12px}
-.hidden{display:none}
-small{color:#aaa}
-.item{border-bottom:1px solid #444;padding:12px 0;overflow-wrap:anywhere}
+label{font-size:12px;color:var(--muted)}
+.task{border-left:4px solid var(--red)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:11px;color:#ff7777;background:#3a2020;padding:6px 9px;border-radius:20px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
 .item:last-child{border:0}
+footer{text-align:center;color:#666;font-size:11px;padding:20px}
+button:active{opacity:.75}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<h1>🔥 SHORTS FACTORY</h1>
-<p>Твоя личная контент-фабрика</p>
+ <div class="logo">SHORTS <span>FACTORY</span> 3.0</div>
+ <p>Твоя личная мобильная контент-фабрика</p>
 </header>
 
-<nav>
-<button onclick="show('generator')">Сценарии</button>
-<button class="secondary" onclick="show('ideas')">Идеи</button>
-<button class="secondary" onclick="show('saved')">Мои сценарии</button>
+<nav id="nav">
+ <button class="active" data-tab="home">Главная</button>
+ <button data-tab="production">Производство</button>
+ <button data-tab="ideas">Идеи</button>
+ <button data-tab="scripts">Сценарии</button>
+ <button data-tab="analytics">Статистика</button>
+ <button data-tab="backup">Данные</button>
 </nav>
 
 <main>
-<section id="generator">
-<div class="card">
-<h2>🎬 Генератор сценариев</h2>
-<small>Создаём оригинальные сценарии с помощью ChatGPT.</small>
+<section id="home">
+ <h2>Твоя панель</h2>
+ <div class="card">
+  <div class="row"><b>Цель на сегодня</b><span id="date" class="muted"></span></div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="row"><strong id="progressText">0 из 3 опубликовано</strong><span class="tag">Цель: 3 видео</span></div>
+ </div>
+ <div class="grid">
+  <div class="stat"><strong id="published">0</strong><small>Опубликовано сегодня</small></div>
+  <div class="stat"><strong id="editing">0</strong><small>На монтаже</small></div>
+  <div class="stat"><strong id="ready">0</strong><small>Готово к публикации</small></div>
+  <div class="stat"><strong id="totalViews">0</strong><small>Просмотры всего</small></div>
+ </div>
+ <h3 style="margin-top:22px">Сегодняшние видео</h3>
+ <div id="homeTasks"></div>
+ <button class="action" onclick="go('production')">Открыть производство</button>
+</section>
 
-<label>Тема видео</label>
-<input id="topic" placeholder="Например: странные реальные истории">
-
-<label>Язык сценария</label>
-<select id="language">
-<option value="русском">Русский</option>
-<option value="английском">Английский</option>
-</select>
-
-<label>Продолжительность</label>
-<select id="duration">
-<option value="30–45 секунд">30–45 секунд</option>
-<option value="45–60 секунд">45–60 секунд</option>
-<option value="до 30 секунд">До 30 секунд</option>
-</select>
-
-<label>Тип контента</label>
-<select id="style">
-<option>Интересные реальные истории</option>
-<option>Загадки и тайны</option>
-<option>История и факты</option>
-<option>Технологии и наука</option>
-<option>Юмор</option>
-<option>Бизнес и деньги</option>
-<option>Игры и развлечения</option>
-<option>Своя тема</option>
-</select>
-
-<label>Дополнительные пожелания</label>
-<textarea id="extra" placeholder="Например: сильная интрига, неожиданный финал..."></textarea>
-
-<button class="full" onclick="makePrompt()">Создать запрос для сценария</button>
-</div>
-
-<div class="card hidden" id="result">
-<h2>Твой запрос готов!</h2>
-<textarea id="prompt" rows="12" readonly></textarea>
-<button class="full" onclick="copyPrompt()">📋 Скопировать запрос</button>
-<button class="full secondary" onclick="openChat()">Открыть ChatGPT</button>
-<small>Скопируй запрос, отправь его ChatGPT, а готовый сценарий сохрани в приложении.</small>
-</div>
+<section id="production" class="hidden">
+ <h2>Производство видео</h2>
+ <p class="muted">Каждый ролик проходит пять этапов: идея, сценарий, озвучка, монтаж и публикация.</p>
+ <div class="row">
+  <span class="tag" id="productionDate"></span>
+  <button class="action" onclick="addTask()">+ Новое видео</button>
+ </div>
+ <div id="tasks" style="margin-top:15px"></div>
 </section>
 
 <section id="ideas" class="hidden">
-<div class="card">
-<h2>💡 Хранилище идей</h2>
-<input id="idea" placeholder="Название идеи">
-<textarea id="ideaNote" placeholder="Описание идеи или источник"></textarea>
-<button class="full" onclick="addIdea()">Сохранить идею</button>
-<div id="ideaList"></div>
-</div>
+ <h2>Банк идей</h2>
+ <div class="card">
+  <label>Новая идея</label>
+  <textarea id="ideaInput" placeholder="Например: компания, которая потеряла миллионы из-за одной ошибки..."></textarea>
+  <button class="action" onclick="addIdea()">Сохранить идею</button>
+ </div>
+ <div class="card"><div id="ideaList"></div></div>
 </section>
 
-<section id="saved" class="hidden">
-<div class="card">
-<h2>📚 Мои сценарии</h2>
-<textarea id="scriptTitle" placeholder="Название сценария"></textarea>
-<textarea id="scriptText" placeholder="Вставь готовый сценарий сюда"></textarea>
-<button class="full" onclick="saveScript()">Сохранить сценарий</button>
-<div id="scriptList"></div>
-</div>
+<section id="scripts" class="hidden">
+ <h2>Мои сценарии</h2>
+ <div class="card">
+  <label>Название сценария</label>
+  <input id="scriptTitle" placeholder="Название видео">
+  <label>Текст сценария</label>
+  <textarea id="scriptBody" placeholder="Вставь сюда готовый сценарий..."></textarea>
+  <button class="action" onclick="addScript()">Сохранить сценарий</button>
+ </div>
+ <div id="scriptList"></div>
+</section>
+
+<section id="analytics" class="hidden">
+ <h2>Статистика</h2>
+ <div class="grid">
+  <div class="stat"><strong id="allVideos">0</strong><small>Всего видео</small></div>
+  <div class="stat"><strong id="allPublished">0</strong><small>Опубликовано</small></div>
+  <div class="stat"><strong id="allViews">0</strong><small>Просмотры</small></div>
+  <div class="stat"><strong id="allLikes">0</strong><small>Лайки</small></div>
+ </div>
+ <div class="card" style="margin-top:15px">
+  <h3>Результаты роликов</h3>
+  <div id="results"></div>
+ </div>
+ <p class="muted">Статистика считается по сохранённым видео на этом устройстве.</p>
+</section>
+
+<section id="backup" class="hidden">
+ <h2>Резервная копия</h2>
+ <div class="card">
+  <h3>Сохранить данные</h3>
+  <p class="muted">Скачай файл со своими идеями, сценариями и производственной доской. Храни его в надёжном месте.</p>
+  <button class="action" onclick="exportData()">Экспортировать данные</button>
+ </div>
+ <div class="card">
+  <h3>Восстановить данные</h3>
+  <p class="muted">Выбери ранее сохранённый JSON-файл. Он добавит данные обратно в приложение.</p>
+  <input type="file" id="importFile" accept=".json,application/json">
+  <button class="action" onclick="importData()">Импортировать данные</button>
+ </div>
+ <div class="card">
+  <h3>Важно</h3>
+  <p class="muted">Данные хранятся в браузере на твоём устройстве. Они не синхронизируются автоматически с другими телефонами. Не очищай данные сайта без резервной копии.</p>
+ </div>
 </section>
 </main>
 
+<footer>SHORTS FACTORY 3.0 · Создавай. Публикуй. Анализируй.</footer>
+
 <script>
-const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
-const putData=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-
-function show(id){
-document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
-document.getElementById(id).classList.remove("hidden");
+const $ = id => document.getElementById(id);
+const today = () => {
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+};
+function read(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value ?? fallback;
+ }catch(e){return fallback;}
 }
-
-function makePrompt(){
-const topic=document.getElementById("topic").value.trim();
-if(!topic){alert("Сначала введи тему видео!");return;}
-
-const lang=document.getElementById("language").value;
-const duration=document.getElementById("duration").value;
-const style=document.getElementById("style").value;
-const extra=document.getElementById("extra").value;
-
-const p=`Ты профессиональный сценарист YouTube Shorts.
-
-Создай оригинальный сценарий для короткого вертикального видео.
-
-ТЕМА: ${topic}
-НАПРАВЛЕНИЕ: ${style}
-ЯЗЫК: ${lang}
-ДЛИТЕЛЬНОСТЬ: ${duration}
-
-ТРЕБОВАНИЯ:
-1. Сильная зацепка в первые 2 секунды.
-2. Интересное развитие истории.
-3. Удержание внимания зрителя.
-4. Неожиданный или запоминающийся финал.
-5. Естественный язык для озвучки.
-6. Не копируй чужие сценарии и формулировки.
-7. Если используются реальные факты, не выдумывай их. Отдельно укажи источники для проверки.
-8. Разбей сценарий на отдельные сцены.
-
-ФОРМАТ ОТВЕТА:
-1. Название.
-2. Зацепка.
-3. Полный текст озвучки.
-4. Сцены и подсказки для видеоряда.
-5. Идеи для субтитров.
-6. Заголовок YouTube.
-7. Описание и хештеги.
-8. Источники и факты, которые нужно проверить.
-
-ДОПОЛНИТЕЛЬНЫЕ ПОЖЕЛАНИЯ: ${extra||"Нет"}.
-
-Сделай сценарий интересным и оригинальным.`;
-
-document.getElementById("prompt").value=p;
-document.getElementById("result").classList.remove("hidden");
+function save(key,value){localStorage.setItem(key,JSON.stringify(value));}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
+let days=read("sf_days",{});
+let ideas=read("sf_ideas",[]);
+let scripts=read("sf_scripts",[]);
+if(!Array.isArray(ideas))ideas=[];
+if(!Array.isArray(scripts))scripts=[];
+let currentTab="home";
 
-async function copyPrompt(){
-const p=document.getElementById("prompt").value;
-try{
-await navigator.clipboard.writeText(p);
-alert("Запрос скопирован!");
-}catch(e){
-const el=document.getElementById("prompt");
-el.select();
-document.execCommand("copy");
-alert("Попробуй открыть ChatGPT и вставить запрос.");
+function ensureToday(){
+ const d=today();
+ if(!Array.isArray(days[d])){
+  days[d]=[1,2,3].map((n,i)=>({
+   id:Date.now()+i,title:"Видео "+n,status:"idea",
+   views:0,likes:0,comments:0,script:"",created:d
+  }));
+  save("sf_days",days);
+ }
 }
+function todayTasks(){ensureToday();return days[today()];}
+function saveTasks(){save("sf_days",days);}
+const stages=[
+ ["idea","Идея"],["script","Сценарий"],["voice","Озвучка"],
+ ["editing","Монтаж"],["published","Опубликовано"]
+];
+function statusName(s){return (stages.find(x=>x[0]===s)||stages[0])[1];}
+function go(tab){
+ currentTab=tab;
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ $(tab).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ render();
 }
-
-function openChat(){
-window.open("https://chatgpt.com/","_blank");
+$("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tab]");
+ if(b)go(b.dataset.tab);
+});
+function addTask(){
+ const tasks=todayTasks();
+ tasks.push({id:Date.now(),title:"Новое видео",status:"idea",views:0,likes:0,comments:0,script:"",created:today()});
+ saveTasks();render();
 }
-
+function updateTask(id,field,value){
+ const t=todayTasks().find(x=>String(x.id)===String(id));
+ if(!t)return;
+ if(["views","likes","comments"].includes(field))value=Math.max(0,Number(value)||0);
+ t[field]=value;saveTasks();render();
+}
+function deleteTask(id){
+ if(!confirm("Удалить это видео?"))return;
+ days[today()]=todayTasks().filter(x=>String(x.id)!==String(id));
+ saveTasks();render();
+}
+function taskHTML(t){
+ return `<div class="card task">
+ <div class="row"><b>${escapeHTML(t.title)}</b><span class="tag">${statusName(t.status)}</span></div>
+ <label>Название видео</label>
+ <input value="${escapeHTML(t.title)}" onchange="updateTask('${t.id}','title',this.value)">
+ <label>Этап производства</label>
+ <select onchange="updateTask('${t.id}','status',this.value)">
+ ${stages.map(s=>`<option value="${s[0]}" ${t.status===s[0]?"selected":""}>${s[1]}</option>`).join("")}
+ </select>
+ <label>Сценарий этого видео</label>
+ <textarea onchange="updateTask('${t.id}','script',this.value)" placeholder="Вставь сценарий сюда...">${escapeHTML(t.script||"")}</textarea>
+ <div class="grid">
+  <div><label>Просмотры</label><input type="number" min="0" value="${Number(t.views)||0}" onchange="updateTask('${t.id}','views',this.value)"></div>
+  <div><label>Лайки</label><input type="number" min="0" value="${Number(t.likes)||0}" onchange="updateTask('${t.id}','likes',this.value)"></div>
+  <div><label>Комментарии</label><input type="number" min="0" value="${Number(t.comments)||0}" onchange="updateTask('${t.id}','comments',this.value)"></div>
+ </div>
+ <button class="danger" onclick="deleteTask('${t.id}')">Удалить видео</button>
+ </div>`;
+}
+function render(){
+ ensureToday();
+ const tasks=todayTasks();
+ const count=tasks.filter(t=>t.status==="published").length;
+ const editingCount=tasks.filter(t=>t.status==="editing").length;
+ const readyCount=tasks.filter(t=>t.status==="published").length;
+ const views=tasks.reduce((a,t)=>a+(Number(t.views)||0),0);
+ $("date").textContent=new Date().toLocaleDateString("ru-RU");
+ $("productionDate").textContent="Сегодня: "+new Date().toLocaleDateString("ru-RU");
+ $("progress").style.width=Math.min(100,count/3*100)+"%";
+ $("progressText").textContent=count+" из 3 опубликовано";
+ $("published").textContent=count;
+ $("editing").textContent=editingCount;
+ $("ready").textContent=readyCount;
+ $("totalViews").textContent=views.toLocaleString("ru-RU");
+ $("homeTasks").innerHTML=tasks.length?tasks.map(t=>`<div class="item row"><span>${escapeHTML(t.title)}</span><span class="tag">${statusName(t.status)}</span></div>`).join(""):"Пока нет видео";
+ $("tasks").innerHTML=tasks.map(taskHTML).join("");
+ $("ideaList").innerHTML=ideas.length?ideas.map((x,i)=>`<div class="item"><div>${escapeHTML(typeof x==="string"?x:x.text||x.title||"Идея")}</div><button class="danger" style="margin-top:8px" onclick="deleteIdea(${i})">Удалить</button></div>`).join(""):"<p class='muted'>Здесь пока пусто. Добавь первую идею!</p>";
+ $("scriptList").innerHTML=scripts.length?scripts.map((s,i)=>{
+ const title=typeof s==="string"?"Сценарий":s.title||"Без названия";
+ const body=typeof s==="string"?s:s.body||s.text||"";
+ return `<div class="card"><b>${escapeHTML(title)}</b><p style="white-space:pre-wrap">${escapeHTML(body)}</p><button class="secondary" onclick="copyText(${JSON.stringify(body).replace(/</g,"\\u003c")})">Копировать</button> <button class="danger" onclick="deleteScript(${i})">Удалить</button></div>`;
+ }).join(""):"<p class='muted'>Сценариев пока нет.</p>";
+ let all=[];
+ Object.values(days).forEach(arr=>{if(Array.isArray(arr))all.push(...arr)});
+ const published=all.filter(t=>t.status==="published");
+ const sum=k=>all.reduce((a,t)=>a+(Number(t[k])||0),0);
+ $("allVideos").textContent=all.length;
+ $("allPublished").textContent=published.length;
+ $("allViews").textContent=sum("views").toLocaleString("ru-RU");
+ $("allLikes").textContent=sum("likes").toLocaleString("ru-RU");
+ $("results").innerHTML=all.length?all.slice().reverse().map(t=>`<div class="item"><b>${escapeHTML(t.title)}</b><div class="muted">${escapeHTML(t.created||"")} · ${statusName(t.status)} · ${Number(t.views)||0} просмотров · ${Number(t.likes)||0} лайков</div></div>`).join(""):"<p class='muted'>Добавь видео, чтобы видеть результаты.</p>";
+}
 function addIdea(){
-const title=document.getElementById("idea").value.trim();
-const note=document.getElementById("ideaNote").value.trim();
-if(!title){alert("Введи название идеи");return;}
-const data=getData("sf_ideas");
-data.unshift({title,note});
-putData("sf_ideas",data);
-document.getElementById("idea").value="";
-document.getElementById("ideaNote").value="";
-renderIdeas();
+ const v=$("ideaInput").value.trim();
+ if(!v)return alert("Сначала напиши идею.");
+ ideas.push(v);save("sf_ideas",ideas);$("ideaInput").value="";render();
 }
-
-function renderIdeas(){
-const list=document.getElementById("ideaList");
-list.innerHTML="";
-getData("sf_ideas").forEach((x,i)=>{
-const div=document.createElement("div");
-div.className="item";
-const h=document.createElement("b");h.textContent=x.title;
-const p=document.createElement("p");p.textContent=x.note;
-const b=document.createElement("button");b.className="secondary";b.textContent="Удалить";
-b.onclick=()=>{const d=getData("sf_ideas");d.splice(i,1);putData("sf_ideas",d);renderIdeas();};
-div.append(h,p,b);list.append(div);
-});
+function deleteIdea(i){
+ if(!confirm("Удалить идею?"))return;
+ ideas.splice(i,1);save("sf_ideas",ideas);render();
 }
-
-function saveScript(){
-const title=document.getElementById("scriptTitle").value.trim();
-const text=document.getElementById("scriptText").value.trim();
-if(!title||!text){alert("Заполни название и текст");return;}
-const data=getData("sf_scripts");
-data.unshift({title,text,date:new Date().toLocaleDateString()});
-putData("sf_scripts",data);
-document.getElementById("scriptTitle").value="";
-document.getElementById("scriptText").value="";
-renderScripts();
-alert("Сценарий сохранён!");
+function addScript(){
+ const title=$("scriptTitle").value.trim();
+ const body=$("scriptBody").value.trim();
+ if(!body)return alert("Вставь текст сценария.");
+ scripts.push({title:title||"Без названия",body,created:today()});
+ save("sf_scripts",scripts);
+ $("scriptTitle").value="";$("scriptBody").value="";render();
 }
-
-function renderScripts(){
-const list=document.getElementById("scriptList");
-list.innerHTML="";
-getData("sf_scripts").forEach((x,i)=>{
-const div=document.createElement("div");
-div.className="item";
-const h=document.createElement("b");h.textContent=x.title;
-const p=document.createElement("p");p.textContent=x.text;
-const date=document.createElement("small");date.textContent=x.date;
-const b=document.createElement("button");b.className="secondary";b.textContent="Удалить";
-b.onclick=()=>{const d=getData("sf_scripts");d.splice(i,1);putData("sf_scripts",d);renderScripts();};
-div.append(h,date,p,b);list.append(div);
-});
+function deleteScript(i){
+ if(!confirm("Удалить сценарий?"))return;
+ scripts.splice(i,1);save("sf_scripts",scripts);render();
 }
-
-renderIdeas();
-renderScripts();
+async function copyText(value){
+ try{await navigator.clipboard.writeText(value);alert("Скопировано!");}
+ catch(e){alert("Не удалось скопировать. Выдели текст вручную.");}
+}
+function exportData(){
+ const data={
+  version:3,exported:new Date().toISOString(),
+  sf_days:days,sf_ideas:ideas,sf_scripts:scripts
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="shorts-factory-backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ const file=$("importFile").files[0];
+ if(!file)return alert("Сначала выбери JSON-файл.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(data.sf_days&&typeof data.sf_days==="object")days={...days,...data.sf_days};
+   if(Array.isArray(data.sf_ideas))ideas=[...ideas,...data.sf_ideas];
+   if(Array.isArray(data.sf_scripts))scripts=[...scripts,...data.sf_scripts];
+   save("sf_days",days);save("sf_ideas",ideas);save("sf_scripts",scripts);
+   alert("Данные импортированы!");
+   render();
+  }catch(e){alert("Не удалось прочитать файл. Проверь, что это резервная копия Shorts Factory.");}
+ };
+ reader.readAsText(file);
+}
+ensureToday();
+render();
 </script>
 </body>
 </html>
