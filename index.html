@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>Shorts Factory</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;background:#19191f;border-bottom:1px solid #333}
+h1{margin:0;color:#ff4545;font-size:25px}
+header p{color:#aaa;font-size:13px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:#1c1c24;border:1px solid #333;border-radius:14px;padding:15px;margin-bottom:14px}
+h2{font-size:18px}
+input,textarea{width:100%;padding:12px;background:#111;color:white;border:1px solid #444;border-radius:9px;margin:7px 0 12px;font-size:15px}
+textarea{min-height:100px}
+button{background:#ff4545;color:white;border:0;border-radius:9px;padding:12px;font-weight:bold;margin:4px}
+button.secondary{background:#383840}
+nav{display:flex;gap:5px;overflow-x:auto;background:#19191f;padding:10px}
+nav button{white-space:nowrap}
+.hidden{display:none}
+.video{border-top:1px solid #444;padding-top:12px;margin-top:12px}
+.stats{display:flex;justify-content:space-between;color:#ccc}
+.bar{height:8px;background:#ff4545;width:0;border-radius:10px}
+.track{height:8px;background:#333;border-radius:10px;overflow:hidden}
+.small{color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🔥 SHORTS FACTORY</h1>
+<p>Твоя личная контент-фабрика</p>
+</header>
+<nav>
+<button onclick="show('home')">Главная</button>
+<button onclick="show('videos')">Мои видео</button>
+<button onclick="show('ideas')">Идеи</button>
+<button onclick="show('stats')">Статистика</button>
+</nav>
+<main>
+<section id="home">
+<div class="card">
+<h2>План на сегодня</h2>
+<div class="stats"><span>Опубликовано</span><b id="count">0/3</b></div>
+<div class="track"><div class="bar" id="bar"></div></div>
+<p class="small">Твоя цель — 3 видео ежедневно.</p>
+<button onclick="newDay()">Создать новый день</button>
+</div>
+<div class="card">
+<h2>Начать производство</h2>
+<button onclick="show('videos')">Открыть видео</button>
+<button class="secondary" onclick="show('ideas')">Добавить идею</button>
+</div>
+</section>
+
+<section id="videos" class="hidden">
+<div class="card">
+<h2>Твои три Shorts</h2>
+<div id="videoList"></div>
+</div>
+</section>
+
+<section id="ideas" class="hidden">
+<div class="card">
+<h2>Хранилище идей</h2>
+<input id="idea" placeholder="Название истории">
+<textarea id="ideaNote" placeholder="Описание и источник"></textarea>
+<button onclick="addIdea()">Сохранить идею</button>
+<div id="ideaList"></div>
+</div>
+</section>
+
+<section id="stats" class="hidden">
+<div class="card">
+<h2>Аналитика</h2>
+<h2 id="totalViews">0 просмотров</h2>
+<p id="published">Опубликовано: 0 видео</p>
+<div id="statsList"></div>
+</div>
+</section>
+</main>
+<script>
+const KEY="shorts_factory_v1";
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){data={};}
+data.videos ||= [{},{},{}];
+data.ideas ||= [];
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}
+function show(id){
+document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+render();
+}
+function render(){
+let done=data.videos.filter(v=>v.published).length;
+document.getElementById("count").textContent=done+"/3";
+document.getElementById("bar").style.width=(done/3*100)+"%";
+document.getElementById("videoList").innerHTML=data.videos.map((v,i)=>`
+<div class="video">
+<h2>Видео №${i+1}</h2>
+<input placeholder="Название" value="${esc(v.title||"")}" onchange="edit(${i},'title',this.value)">
+<textarea placeholder="Сценарий" onchange="edit(${i},'script',this.value)">${esc(v.script||"")}</textarea>
+<input placeholder="Ссылка на источник" value="${esc(v.source||"")}" onchange="edit(${i},'source',this.value)">
+<input type="number" placeholder="Просмотры" value="${v.views||""}" onchange="edit(${i},'views',this.value)">
+<label><input type="checkbox" ${v.ready?"checked":""} onchange="edit(${i},'ready',this.checked)"> Смонтировано</label>
+<br>
+<label><input type="checkbox" ${v.published?"checked":""} onchange="edit(${i},'published',this.checked)"> Опубликовано</label>
+</div>`).join("");
+document.getElementById("ideaList").innerHTML=data.ideas.map((v,i)=>`
+<div class="video"><b>${esc(v.title)}</b><p class="small">${esc(v.note)}</p>
+<button class="secondary" onclick="deleteIdea(${i})">Удалить</button></div>`).join("");
+let views=data.videos.reduce((a,v)=>a+(Number(v.views)||0),0);
+document.getElementById("totalViews").textContent=views.toLocaleString("ru-RU")+" просмотров";
+document.getElementById("published").textContent="Опубликовано: "+done+" видео";
+document.getElementById("statsList").innerHTML=data.videos.map((v,i)=>`<p>Видео ${i+1}: ${Number(v.views)||0} просмотров</p>`).join("");
+}
+function edit(i,k,val){data.videos[i][k]=val;save();}
+function addIdea(){
+let title=document.getElementById("idea").value.trim();
+if(!title)return alert("Введи название идеи");
+data.ideas.push({title,note:document.getElementById("ideaNote").value});
+document.getElementById("idea").value="";
+document.getElementById("ideaNote").value="";
+save();
+}
+function deleteIdea(i){data.ideas.splice(i,1);save();}
+function newDay(){
+if(!confirm("Создать новый день? Текущие видео останутся в истории."))return;
+data.videos=[{},{},{}];
+save();
+show("videos");
+}
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+render();
+</script>
+</body>
+</html>
